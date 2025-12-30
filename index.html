@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Breathing Bubble - Big/Small Cues</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #ffdde1 100%);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.3);
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+        }
+
+        .container {
+            text-align: center;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .header {
+            color: #4a1942;
+            margin-bottom: 40px;
+            text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.5);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .bubble-container {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            margin: 0 auto 40px;
+        }
+
+        .bubble {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.9), rgba(255, 182, 193, 0.7));
+            box-shadow: 0 20px 60px rgba(255, 105, 180, 0.4),
+                        inset 0 0 40px rgba(255, 255, 255, 0.6);
+            position: relative;
+            transition: transform 5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .bubble.inhale {
+            transform: scale(1.5);
+        }
+
+        .bubble.exhale {
+            transform: scale(0.7);
+        }
+
+        .bubble::before {
+            content: '';
+            position: absolute;
+            top: 10%;
+            left: 15%;
+            width: 30%;
+            height: 30%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.8), transparent);
+            border-radius: 50%;
+            filter: blur(10px);
+        }
+
+        .bubble::after {
+            content: '';
+            position: absolute;
+            bottom: 15%;
+            right: 20%;
+            width: 40%;
+            height: 40%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.4), transparent);
+            border-radius: 50%;
+            filter: blur(15px);
+        }
+
+        .cue-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #c2185b;
+            text-shadow: 2px 2px 8px rgba(255, 255, 255, 0.8);
+            z-index: 10;
+            transition: opacity 0.5s;
+        }
+
+        .phase-indicator {
+            color: #4a1942;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 30px;
+            height: 40px;
+            text-shadow: 1px 1px 3px rgba(255, 255, 255, 0.8);
+        }
+
+        .controls {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-start:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-stop {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+        }
+
+        .btn-stop:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .info-box {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            color: #4a1942;
+            border: 2px solid rgba(255, 182, 193, 0.5);
+        }
+
+        .info-box h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #c2185b;
+        }
+
+        .info-box p {
+            font-size: 1rem;
+            line-height: 1.7;
+            margin-bottom: 10px;
+        }
+
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .comparison-item {
+            background: rgba(255, 255, 255, 0.5);
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid rgba(255, 182, 193, 0.3);
+        }
+
+        .comparison-item h4 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: #c2185b;
+        }
+
+        .comparison-item.modified {
+            border-color: #f093fb;
+            background: rgba(240, 147, 251, 0.2);
+        }
+
+        .comparison-item.modified h4 {
+            color: #c2185b;
+        }
+
+        .stats {
+            margin-top: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #f5576c;
+        }
+
+        @media (max-width: 768px) {
+            .bubble-container {
+                width: 300px;
+                height: 300px;
+            }
+
+            .cue-text {
+                font-size: 2rem;
+            }
+
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .ripple {
+            position: absolute;
+            border: 3px solid rgba(255, 182, 193, 0.8);
+            border-radius: 50%;
+            animation: ripple-animation 5s ease-out;
+            pointer-events: none;
+        }
+
+        @keyframes ripple-animation {
+            0% {
+                width: 100%;
+                height: 100%;
+                opacity: 1;
+                top: 0;
+                left: 0;
+            }
+            100% {
+                width: 150%;
+                height: 150%;
+                opacity: 0;
+                top: -25%;
+                left: -25%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🫁 Breathing Bubble</h1>
+            <p>Make Yourself Big • Make Yourself Small</p>
+        </div>
+
+        <div class="phase-indicator" id="phaseText">Click Start to Begin</div>
+
+        <div class="bubble-container">
+            <div class="bubble" id="bubble">
+                <div class="cue-text" id="cueText"></div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-start" id="startBtn" onclick="startBreathing()">Start Breathing</button>
+            <button class="btn btn-stop" id="stopBtn" onclick="stopBreathing()" style="display: none;">Stop</button>
+        </div>
+
+        <div class="info-box">
+            <h3>🧪 The Science Behind the Cue</h3>
+            <p><strong>Fagevik Olsén et al. (2011)</strong> discovered that the words we use to cue breathing directly affect chest expansion:</p>
+            
+            <div class="comparison">
+                <div class="comparison-item">
+                    <h4>❌ Traditional Cue</h4>
+                    <p>"Breathe in maximally"</p>
+                    <p>"Breathe out maximally"</p>
+                </div>
+                
+                <div class="comparison-item modified">
+                    <h4>✅ Modified Cue</h4>
+                    <p>"Make yourself as BIG as possible"</p>
+                    <p>"Make yourself as SMALL as possible"</p>
+                    <div class="stats">+1.4 cm upper ribcage<br>+0.9 cm lower ribcage</div>
+                </div>
+            </div>
+
+            <p style="margin-top: 20px;"><strong>Key Insight:</strong> Same breath. Different cue. Better mobility.</p>
+            <p>How we cue the breath changes how the body responds. This is crucial for climbing coaching and breathwork training.</p>
+        </div>
+    </div>
+
+    <script>
+        let isBreathing = false;
+        let breathInterval;
+
+        const phases = [
+            { 
+                name: 'Inhale: Make yourself BIG', 
+                cue: 'BIG',
+                duration: 5000, 
+                class: 'inhale' 
+            },
+            { 
+                name: 'Exhale: Make yourself SMALL', 
+                cue: 'SMALL',
+                duration: 5000, 
+                class: 'exhale' 
+            }
+        ];
+
+        let currentPhase = 0;
+
+        function startBreathing() {
+            isBreathing = true;
+            document.getElementById('startBtn').style.display = 'none';
+            document.getElementById('stopBtn').style.display = 'inline-block';
+            currentPhase = 0;
+            runBreathCycle();
+        }
+
+        function stopBreathing() {
+            isBreathing = false;
+            document.getElementById('startBtn').style.display = 'inline-block';
+            document.getElementById('stopBtn').style.display = 'none';
+            clearTimeout(breathInterval);
+            
+            const bubble = document.getElementById('bubble');
+            const phaseText = document.getElementById('phaseText');
+            const cueText = document.getElementById('cueText');
+            
+            bubble.className = 'bubble';
+            phaseText.textContent = 'Click Start to Begin';
+            cueText.textContent = '';
+        }
+
+        function runBreathCycle() {
+            if (!isBreathing) return;
+
+            const phase = phases[currentPhase % phases.length];
+            const bubble = document.getElementById('bubble');
+            const phaseText = document.getElementById('phaseText');
+            const cueText = document.getElementById('cueText');
+
+            phaseText.textContent = phase.name;
+            cueText.textContent = phase.cue;
+            bubble.className = 'bubble ' + phase.class;
+
+            // Create ripple effect
+            if (phase.class === 'inhale') {
+                createRipple();
+            }
+
+            breathInterval = setTimeout(() => {
+                currentPhase++;
+                runBreathCycle();
+            }, phase.duration);
+        }
+
+        function createRipple() {
+            const container = document.querySelector('.bubble-container');
+            const ripple = document.createElement('div');
+            ripple.className = 'ripple';
+            container.appendChild(ripple);
+
+            setTimeout(() => {
+                ripple.remove();
+            }, 5000);
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                if (isBreathing) {
+                    stopBreathing();
+                } else {
+                    startBreathing();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
